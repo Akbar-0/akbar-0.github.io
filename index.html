@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akbar Shah Zar, chip designer</title>
+<meta name="description" content="Akbar Shah Zar designs tiny circuits that barely use any power. Electrical engineering student at NUST, Islamabad.">
+<meta property="og:title" content="Akbar Shah Zar">
+<meta property="og:description" content="I design tiny circuits that barely use any power.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffd84d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffd84d'/%3E%3Cpath d='M3 25 13 9v16L23 9v16h6' fill='none' stroke='%23cf1259' stroke-width='4'/%3E%3C/svg%3E">
+<script>document.documentElement.className = "js"</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero" id="top">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="name" href="#top">Akbar Shah Zar</a>
+    <span class="links">
+      <a href="#work">Work</a>
+      <a href="#how">How</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </span>
+  </nav>
+
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>I design tiny circuits that barely use any power.</h1>
+      <p class="lead">I’m Akbar, an electrical engineering student in Islamabad. I work on analog chips, the part of electronics that connects computers to the real world.</p>
+      <p class="hint">This chip is also the menu. Pick a block to see that project.</p>
+      <button class="btn" id="motion" type="button">Pause animations</button>
+    </div>
+    <svg id="chip" viewBox="36 36 528 528" role="group" aria-label="A drawing of a chip. Each block links to a project."></svg>
+  </div>
+</header>
+
+<main id="main">
+  <section id="work">
+    <div class="wrap work-head">
+      <h2 class="big">Work</h2>
+      <div>
+        <p>Each project starts with the simple version. Engineers can open the details underneath.</p>
+        <button class="btn" id="tech-all" type="button" aria-pressed="false">Open all technical details</button>
+      </div>
+    </div>
+
+    <article class="scene s-clock" id="clock">
+      <div class="wrap scene-grid">
+        <div class="words">
+          <h3>A clock that never sleeps</h3>
+          <p class="when">Final year project, in progress</p>
+          <p>A wireless sensor sleeps almost all the time to save its battery, but something has to stay awake to wake it up. I’m designing that something: a clock small enough to live inside the chip.</p>
+          <p>It works like two buckets taking turns to fill. Every time the pair finishes, the clock ticks. If a flaw puts the lines in the wrong place, one bucket takes longer and the other finishes sooner, so the pair still keeps time.</p>
+          <p>In simulation it uses so little power that the energy in one coin battery would run it for more than 300 years. The battery would die of old age first.</p>
+        </div>
+        <div class="stage">
+          <canvas id="c-clock" role="img" aria-label="Two buckets fill in turn. Below them, the clock signal is marked with evenly spaced ticks."></canvas>
+          <div class="stage-bar">
+            <button class="btn" id="flaw" type="button" aria-pressed="false">Add a flaw</button>
+            <p id="flaw-text" aria-live="polite"></p>
+          </div>
+          <p class="fine">Slowed down 50,000 times.</p>
+        </div>
+      </div>
+      <details class="wrap tech">
+        <summary>Technical details</summary>
+        <div class="tech-body">
+          <h4>65 nm CMOS relaxation oscillator with comparator offset cancellation</h4>
+          <p>Fully on-chip, so it needs no quartz crystal. It follows the dual-phase architecture of Paidimarri et al. (IEEE JSSC, 2016), which I built at transistor level using Cadence Virtuoso and Spectre.</p>
+          <table>
+          <caption>Schematic simulation at the typical corner, 1.0 V and 27 °C</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Target</th><th scope="col">Simulated</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Frequency</th><td>25 kHz</td><td>24.82 kHz</td></tr>
+            <tr><th scope="row">Total power</th><td>under 1 µW</td><td>205.1 nW</td></tr>
+            <tr><th scope="row">Duty cycle</th><td>50%</td><td>51.58%</td></tr>
+            <tr><th scope="row">Drift, 0 to 70 °C</th><td>under 500 ppm/°C</td><td>about 150 ppm/°C</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">The timing resistor and capacitors are still ideal parts, so the drift figure covers the active circuit only.</p>
+          <h4>Try the offset cancellation</h4>
+          <p>Swapping the capacitors every half cycle makes the comparator’s offset lengthen one half and shorten the other. Only the mismatch between the halves reaches the full period.</p>
+          <div class="bench"><svg id="scope" viewBox="0 0 720 338" role="img" aria-labelledby="scope-desc">
+        <desc id="scope-desc">Three waveforms: two capacitor voltages that ramp in turn, and the output clock.</desc>
+        <g id="grid"></g>
+        <path id="v1" class="trace t1"/>
+        <path id="v2" class="trace t2"/>
+        <path id="phi" class="trace t3"/>
+        <g id="labels"></g>
+      </svg>
+
+      <div class="controls">
+        <label for="offset">Comparator offset <output id="offset-out" for="offset">20 mV</output></label>
+        <input id="offset" type="range" min="-40" max="40" step="1" value="20">
+        <label for="mismatch">Mismatch between halves <output id="mismatch-out" for="mismatch">1.0%</output></label>
+        <input id="mismatch" type="range" min="0" max="10" step="0.5" value="1">
+      </div>
+
+      <dl class="readout" aria-live="polite">
+        <div><dt>First half</dt><dd id="r-a"></dd></div>
+        <div><dt>Second half</dt><dd id="r-b"></dd></div>
+        <div><dt>Full cycle</dt><dd id="r-t"></dd></div>
+        <div><dt>Timing error from offset, one half alone</dt><dd id="r-raw"></dd></div>
+        <div class="key"><dt>Timing error from offset, full cycle</dt><dd id="r-err"></dd></div>
+      </dl>
+      <p class="fine">Uses the timing equations from my report with R = 5 MΩ, C = 4 pF and a 150 mV swing. Comparator delay is left out.</p></div>
+          <h4>Low supply</h4>
+          <figure>
+          <svg id="supply" viewBox="0 0 640 312" role="img" aria-label="Frequency against supply voltage. It holds within 1.6 percent of 25 kilohertz down to 0.8 volts, then falls to 16.7 kilohertz at 0.5 volts."></svg>
+          <figcaption>Frequency holds down to about 0.8 V. Below that the current reference runs out of headroom, the comparator slows and the clock drops. It still oscillates at 0.5 V, on 6.3 nW.</figcaption>
+        </figure>
+          <h4>What went wrong on the way</h4>
+          <p>My first current reference had no resistor and matched its equations exactly, yet its output grew 9.7 times between 0 and 70 °C instead of the ideal 1.26. The equations never fixed the current’s actual value. Swapping one transistor pair for a poly resistor solved it.</p>
+          <h4>What’s left</h4>
+          <p>Process corners, Monte Carlo, noise, layout and post-layout checks.</p>
+          <p class="fine">Battery estimate: a 3 V, 235 mAh coin cell holds about 2,540 J. At 205.1 nW that is roughly 390 years, ignoring self-discharge and voltage conversion.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="scene s-amp" id="amplifier">
+      <div class="wrap scene-grid">
+        <div class="words">
+          <h3>Making faint signals loud</h3>
+          <p class="when">NUST Chip Design Centre, 2026</p>
+          <p>Signals from the real world are often far too weak for a computer to notice. An amplifier copies them, only bigger.</p>
+          <p>I designed this one and drew every layer of it. In simulation it makes a signal about 1,000 times stronger. Without the magnifying glass, you wouldn’t see the one going in.</p>
+        </div>
+        <div class="stage">
+          <canvas id="c-amp" role="img" aria-label="A nearly flat line enters an amplifier and leaves as a large wave. A magnifying glass shows the small wave going in."></canvas>
+          <div class="stage-bar slide">
+            <label for="gain">Signal made stronger by <output id="gain-out" for="gain">1,000 times</output></label>
+            <input id="gain" type="range" min="1" max="1000" value="1000">
+          </div>
+        </div>
+      </div>
+      <details class="wrap tech">
+        <summary>Technical details</summary>
+        <div class="tech-body">
+          <h4>Two-stage operational transconductance amplifier, 65 nm CMOS</h4>
+          <table>
+            <caption>Simulated after layout, with parasitics extracted</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">First target</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Gain</th><td>65 dB</td><td>about 60 dB</td></tr>
+              <tr><th scope="row">Unity-gain bandwidth</th><td>160 MHz</td><td>115 MHz</td></tr>
+              <tr><th scope="row">Phase margin</th><td></td><td>53°</td></tr>
+              <tr><th scope="row">Power</th><td></td><td>353.4 µW</td></tr>
+            </tbody>
+          </table>
+          <p>Cascode techniques for gain into a capacitive load, simulated across process, voltage and temperature. Tools: Cadence Virtuoso, ADE XL, Spectre, Quantus.</p>
+          <h4>An earlier one: sub-GHz low-power amplifier, 45 nm GPDK, 2025</h4>
+          <p>A multi-stage wideband amplifier that delivers 20 dB of gain straight into a 50 Ω load from a 1.8 V supply. The stages are directly coupled, which keeps the low-frequency response intact but makes biasing each one harder.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="scene s-filter" id="filter">
+      <div class="wrap scene-grid">
+        <div class="words">
+          <h3>Cleaning up sound as it happens</h3>
+          <p class="when">Internship, NUST Coventry IoT Lab, 2025</p>
+          <p>Microphones pick up hiss along with the sound you want. I wrote filters that remove it in real time, on a small low-power chip like the ones inside everyday gadgets.</p>
+          <p>Turn the filter off to see what it’s dealing with.</p>
+        </div>
+        <div class="stage">
+          <canvas id="c-filter" role="img" aria-label="A noisy sound wave scrolls past. With the filter on, a smooth wave is drawn over it."></canvas>
+          <div class="stage-bar">
+            <button class="btn" id="filter-btn" type="button" aria-pressed="true">Turn filter off</button>
+          </div>
+          <p class="fine">A demo signal, cleaned live in your browser by the same kind of filter.</p>
+        </div>
+      </div>
+      <details class="wrap tech">
+        <summary>Technical details</summary>
+        <div class="tech-body">
+          <h4>FIR and IIR filtering on STM32</h4>
+          <p>Real-time audio filters that use the microcontroller’s floating-point unit, scheduled under FreeRTOS so the other tasks keep running smoothly. In the same internship I built low-power sensor logging on STM32 and ESP32.</p>
+          <p class="fine">The demo above is a 31-tap FIR low-pass filter with a Hann window. It isn’t the code from the internship.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="scene s-code" id="code">
+      <div class="wrap scene-grid">
+        <div class="words">
+          <h3>A pretend computer, inside a computer</h3>
+          <p class="when">First-year team project, 2023</p>
+          <p>cosmOS is a program that plays the part of a whole operating system. It has a start-up menu, a login, notes, files and three games, all in plain text.</p>
+          <p>I wrote it with a classmate in our first semester. This is a small recreation, so press something.</p>
+        </div>
+        <div class="stage">
+          <pre id="term" role="img" aria-label="A recreation of the cosmOS boot menu"></pre>
+          <div class="stage-bar keys" id="keys">
+            <button class="btn" type="button" data-k="1">Start OS</button>
+            <button class="btn" type="button" data-k="2">Shutdown</button>
+            <button class="btn" type="button" data-k="3">Restart</button>
+            <button class="btn" type="button" data-k="4">Sleep</button>
+          </div>
+        </div>
+      </div>
+      <details class="wrap tech">
+        <summary>Technical details</summary>
+        <div class="tech-body">
+          <p>About 900 lines of C for the Windows console, with file handling for notes and the file explorer, plus hangman, tic-tac-toe and guess the number.</p>
+          <p><a href="https://github.com/Akbar-0/FOP-project">See the code on GitHub</a></p>
+        </div>
+      </details>
+    </article>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2 class="big">How a chip gets designed</h2>
+      <p class="how-lead">Here’s the job in four steps, using the simplest useful circuit there is: one that turns on into off.</p>
+      <div class="how-grid">
+        <div class="how-fig"><svg id="inverter" viewBox="0 0 420 420" data-step="1" role="img" aria-label="A circuit diagram that turns into the coloured layers of a real chip as you scroll."></svg></div>
+        <ol class="steps">
+          <li data-step="1"><h3>Draw the circuit</h3><p>First I sketch which parts connect to which. The two parts here are transistors, which are tiny switches.</p></li>
+          <li data-step="2"><h3>Try it on a computer</h3><p>A simulator shows how it would behave when it’s hot, cold or low on battery, long before anyone pays to make it.</p></li>
+          <li data-step="3"><h3>Draw the real shapes</h3><p>Each colour is a layer of material in the finished chip. A transistor appears wherever red crosses green.</p></li>
+          <li data-step="4"><h3>Test it again</h3><p>Real wires slow signals down a little. I measure that from the finished drawing, then fix whatever it broke.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="experience">
+    <div class="wrap">
+      <h2 class="big">Experience</h2>
+      <ol class="jobs">
+        <li>
+          <p class="when">Feb 2026 to now</p>
+          <div><h3>Analog and mixed-signal IC design trainee</h3><p class="org">NUST Chip Design Centre (NCDC)</p>
+          <p>Designing chips from the first sketch to the finished layout.</p></div>
+        </li>
+        <li>
+          <p class="when">Jul to Aug 2025</p>
+          <div><h3>Analog and mixed-signal IC design intern</h3><p class="org">National Electronics Complex of Pakistan (NECOP)</p>
+          <p>Designed a high-frequency amplifier and studied how transistors behave as they heat up.</p></div>
+        </li>
+        <li>
+          <p class="when">Jun to Aug 2025</p>
+          <div><h3>IoT and embedded systems intern</h3><p class="org">NUST Coventry Internet of Things Lab</p>
+          <p>Programmed small, low-power devices that listen to sensors and clean up sound.</p></div>
+        </li>
+        <li>
+          <p class="when">2023 to 2027</p>
+          <div><h3>Bachelor of Electrical Engineering</h3><p class="org">National University of Sciences and Technology (NUST), Islamabad</p>
+          <p>CGPA 3.21 out of 4.00.</p></div>
+        </li>
+      </ol>
+
+      <details class="tech flat">
+        <summary>Tools I use</summary>
+        <dl class="skills">
+          <div><dt>Chip design and layout</dt><dd>Cadence Virtuoso, Layout XL, ADE, Spectre, Quantus, Xschem, Ngspice, Magic, KLayout, Netgen</dd></div>
+          <div><dt>Circuit boards and digital</dt><dd>KiCad, OrCAD and Allegro, Quartus Prime, Verilog</dd></div>
+          <div><dt>Programming</dt><dd>C, C++, embedded C, AVR assembly, Python, SKILL, Tcl, Bash</dd></div>
+          <div><dt>Maths and modelling</dt><dd>MATLAB, Simulink, GNU Octave</dd></div>
+        </dl>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap contact" id="contact">
+    <h2 class="big">Contact</h2>
+    <p>Have a project, a question or an opening? Write to me.</p>
+    <ul>
+      <li><a href="mailto:akbarshahzar@gmail.com">akbarshahzar@gmail.com</a></li>
+      <li><a href="https://linkedin.com/in/akbar-shah-zar">LinkedIn</a></li>
+      <li><a href="https://github.com/Akbar-0">GitHub</a></li>
+    </ul>
+  </section>
+</main>
+<script src="demos.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
